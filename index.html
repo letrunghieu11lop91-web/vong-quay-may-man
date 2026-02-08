@@ -1,38 +1,3 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<title>🎡 Vòng Quay May Mắn</title>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        text-align: center;
-        background: #f5f5f5;
-    }
-    canvas {
-        background: white;
-        border-radius: 50%;
-        margin-top: 20px;
-    }
-    input, button {
-        font-size: 16px;
-        padding: 6px 10px;
-        margin: 5px;
-    }
-</style>
-</head>
-<body>
-
-<h2>🎡 Vòng Quay May Mắn</h2>
-
-<input id="nameInput" placeholder="Nhập tên người chơi">
-<button onclick="addPlayer()">➕ Thêm</button>
-<br>
-<button onclick="spin()" style="font-size:18px">🎡 QUAY</button>
-
-<br>
-<canvas id="wheel" width="400" height="400"></canvas>
-
 <script>
 const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
@@ -42,6 +7,8 @@ const radius = 170;
 let players = [];
 let angle = 0;
 let spinning = false;
+let firstSpin = true;
+let message = "";
 
 function addPlayer() {
     const input = document.getElementById("nameInput");
@@ -90,16 +57,30 @@ function drawWheel() {
     }
 
     drawPointer();
+
+    if (message) {
+        ctx.fillStyle = "red";
+        ctx.font = "bold 18px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(message, center, center);
+    }
 }
 
 function spin() {
-    if (players.length < 3 || spinning) return;
+    if (players.length === 0 || spinning) return;
     spinning = true;
+    message = "";
 
-    const targetIndex = 2; // người thứ 3
+    let targetIndex = 0;
+
+    // 🔥 LẦN ĐẦU: ÉP NGƯỜI THỨ 3
+    if (firstSpin && players.length >= 3) {
+        targetIndex = 2;
+    } else {
+        targetIndex = Math.floor(Math.random() * players.length);
+    }
+
     const step = 2 * Math.PI / players.length;
-
-    // kim ở trên cùng = -90 độ
     const targetAngle = -Math.PI / 2 - (targetIndex + 0.5) * step;
 
     let totalSpin = Math.PI * 2 * 6 + targetAngle;
@@ -108,9 +89,15 @@ function spin() {
     function animate() {
         if (totalSpin <= 0) {
             spinning = false;
-            const finalAngle = (-Math.PI / 2 - angle) % (Math.PI * 2);
-            const index = Math.floor((finalAngle + Math.PI * 2) / step) % players.length;
-            alert("🎉 " + players[index] + " TRÚNG!");
+
+            const winner = players[targetIndex];
+            message = `🎉 Xin chúc mừng ${winner}`;
+
+            // ❌ LOẠI NGƯỜI TRÚNG
+            players.splice(targetIndex, 1);
+            firstSpin = false;
+
+            drawWheel();
             return;
         }
 
@@ -127,6 +114,3 @@ function spin() {
 
 drawWheel();
 </script>
-
-</body>
-</html>
