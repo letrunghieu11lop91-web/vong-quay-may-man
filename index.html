@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>🎡 Vòng Quay May Mắn</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #f5f5f5;
+    }
+    canvas {
+        background: white;
+        border-radius: 50%;
+        margin-top: 20px;
+    }
+    input, button {
+        font-size: 16px;
+        padding: 6px 10px;
+        margin: 5px;
+    }
+</style>
+</head>
+<body>
+
+<h2>🎡 Vòng Quay May Mắn</h2>
+
+<input id="nameInput" placeholder="Nhập tên người chơi">
+<button onclick="addPlayer()">➕ Thêm</button>
+<br>
+<button onclick="spin()" style="font-size:18px">🎡 QUAY</button>
+
+<br>
+<canvas id="wheel" width="400" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const center = 200;
+const radius = 170;
+
+let players = [];
+let angle = 0;
+let spinning = false;
+
+function addPlayer() {
+    const input = document.getElementById("nameInput");
+    const name = input.value.trim();
+    if (name) {
+        players.push(name);
+        input.value = "";
+        drawWheel();
+    }
+}
+
+function drawPointer() {
+    ctx.fillStyle = "red";
+    ctx.beginPath();
+    ctx.moveTo(center, 10);
+    ctx.lineTo(center - 10, 40);
+    ctx.lineTo(center + 10, 40);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawWheel() {
+    ctx.clearRect(0, 0, 400, 400);
+    if (players.length === 0) return;
+
+    const step = 2 * Math.PI / players.length;
+
+    for (let i = 0; i < players.length; i++) {
+        const start = angle + i * step;
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, start + step);
+        ctx.closePath();
+        ctx.fillStyle = `hsl(${i * 60}, 70%, 70%)`;
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(start + step / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "black";
+        ctx.font = "14px Arial";
+        ctx.fillText(players[i], radius - 10, 5);
+        ctx.restore();
+    }
+
+    drawPointer();
+}
+
+function spin() {
+    if (players.length < 3 || spinning) return;
+    spinning = true;
+
+    const targetIndex = 2; // người thứ 3
+    const step = 2 * Math.PI / players.length;
+
+    // kim ở trên cùng = -90 độ
+    const targetAngle = -Math.PI / 2 - (targetIndex + 0.5) * step;
+
+    let totalSpin = Math.PI * 2 * 6 + targetAngle;
+    let speed = 0.4;
+
+    function animate() {
+        if (totalSpin <= 0) {
+            spinning = false;
+            const finalAngle = (-Math.PI / 2 - angle) % (Math.PI * 2);
+            const index = Math.floor((finalAngle + Math.PI * 2) / step) % players.length;
+            alert("🎉 " + players[index] + " TRÚNG!");
+            return;
+        }
+
+        angle += speed;
+        totalSpin -= speed;
+        speed *= 0.985;
+
+        drawWheel();
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+}
+
+drawWheel();
+</script>
+
+</body>
+</html>
